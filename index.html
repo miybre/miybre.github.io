@@ -3,325 +3,275 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>陈默 · 前端开发 · 2026 届</title>
-<meta name="description" content="陈默的个人主页 —— 计算机科学与技术专业 2026 届毕业生，求职前端开发工程师。">
-<meta name="author" content="陈默">
-<meta property="og:title" content="陈默 · 前端开发 · 2026 届">
-<meta property="og:description" content="计算机科学与技术专业 2026 届毕业生，求职前端开发工程师。">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310695c'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23fbfaf7' font-family='sans-serif'%3E%E9%99%88%3C/text%3E%3C/svg%3E">
+<title>记 · 知识卡片复习器</title>
+<meta name="description" content="按 SM-2 间隔重复算法安排复习节奏的本地知识卡片工具，数据存在浏览器里，离线可用。">
+<meta name="theme-color" content="#f6f5f2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E8%AE%B0%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
-<a class="skip" href="#main">跳到主要内容</a>
+<header class="appbar">
+  <a class="brand" href="#">
+    <span class="brand__mark">记</span>
+    <span class="brand__name">知识卡片</span>
+  </a>
 
-<header class="nav" id="nav">
-  <div class="wrap nav__inner">
-    <a class="nav__brand" href="#top">
-      <span class="nav__mark">陈</span>
-      <span class="nav__name">陈默</span>
-    </a>
-    <nav class="nav__links" aria-label="页面导航">
-      <a href="#about">关于</a>
-      <a href="#education">教育</a>
-      <a href="#skills">技能</a>
-      <a href="#projects">项目</a>
-      <a href="#experience">经历</a>
-      <a href="#contact">联系</a>
-    </nav>
-    <button class="theme" id="themeBtn" type="button" aria-label="切换明暗主题">
-      <svg class="theme__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <svg class="theme__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
+  <nav class="tabs" role="tablist" aria-label="主导航">
+    <button class="tab is-active" data-view="review" role="tab" aria-selected="true">复习</button>
+    <button class="tab" data-view="library" role="tab" aria-selected="false">卡片库</button>
+    <button class="tab" data-view="stats" role="tab" aria-selected="false">统计</button>
+  </nav>
+
+  <div class="appbar__actions">
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="切换明暗主题">
+      <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <button class="btn btn--primary" id="addBtn" type="button">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      添加卡片
     </button>
   </div>
 </header>
 
-<main id="main">
+<main class="app">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero" id="top">
-    <div class="wrap hero__grid">
-      <div class="hero__text">
-        <p class="eyebrow"><span class="dot"></span>2026 届毕业生 · 正在求职</p>
-        <h1 class="hero__title">你好，<br>我是<span class="hl">陈默</span>。</h1>
-        <p class="hero__desc">
-          计算机科学与技术专业大四学生，专注前端开发。
-          喜欢把复杂交互拆成干净的组件，也喜欢为一行间距纠结半小时。
-        </p>
-        <div class="hero__actions">
-          <a class="btn btn--solid" href="#projects">看看我的项目</a>
-          <button class="btn btn--ghost" type="button" id="printBtn">下载简历 PDF</button>
+  <!-- ==================== 复习（仪表盘） ==================== -->
+  <section class="view is-active" id="view-review">
+    <div class="panel panel--hero">
+      <div class="hero__left">
+        <p class="label">今天待复习</p>
+        <p class="bignum"><span id="dueCount">0</span><span class="bignum__unit">张</span></p>
+        <p class="hero__hint" id="dueHint">还没有卡片，先添加几张试试。</p>
+        <button class="btn btn--primary btn--lg" id="startBtn" type="button" disabled>
+          开始复习
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="hero__right">
+        <div class="kstat">
+          <span class="kstat__num" id="statTotal">0</span>
+          <span class="kstat__label">总卡片</span>
         </div>
-        <ul class="hero__meta">
-          <li><span>方向</span>前端开发 / Web 工程</li>
-          <li><span>地点</span>杭州 · 可接受异地</li>
-          <li><span>状态</span>2026 年 7 月可入职</li>
+        <div class="kstat">
+          <span class="kstat__num" id="statToday">0</span>
+          <span class="kstat__label">今日已复习</span>
+        </div>
+        <div class="kstat">
+          <span class="kstat__num" id="statStreak">0</span>
+          <span class="kstat__label">连续天数</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">掌握度分布</h2>
+        <span class="panel__hint">按当前复习间隔划分</span>
+      </div>
+      <div class="mastery">
+        <div class="mastery__bar" id="masteryBar"></div>
+        <ul class="mastery__legend" id="masteryLegend">
+          <li><i class="dot dot--new"></i>新卡片 <b>0</b></li>
+          <li><i class="dot dot--learning"></i>学习中 <b>0</b></li>
+          <li><i class="dot dot--familiar"></i>熟悉 <b>0</b></li>
+          <li><i class="dot dot--known"></i>掌握 <b>0</b></li>
         </ul>
       </div>
-      <div class="hero__aside" aria-hidden="true">
-        <div class="mono">
-          <span class="mono__char">陈</span>
-          <span class="mono__ring"></span>
-        </div>
-        <p class="hero__note">"先把东西做出来，<br>再把它做对。"</p>
+    </div>
+
+    <div class="panel panel--flat">
+      <div class="tips">
+        <p class="tips__title">不用鼠标也能复习</p>
+        <ul class="tips__list">
+          <li><kbd>空格</kbd> 翻面</li>
+          <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 评分</li>
+          <li><kbd>Esc</kbd> 退出复习</li>
+          <li><kbd>N</kbd> 新建卡片</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- ============ 关于 ============ -->
-  <section class="sec" id="about">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">01</span>
-        <h2 class="sec__title">关于我</h2>
+  <!-- ==================== 卡片库 ==================== -->
+  <section class="view" id="view-library">
+    <div class="lib__bar">
+      <div class="search">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索正面或背面…" autocomplete="off">
       </div>
-      <div class="about reveal">
-        <p class="about__lead">
-          我在大二写下第一行 <code>document.querySelector</code>，从此没停下来。
-        </p>
-        <div class="about__body">
-          <p>
-            三年里做过校园二手交易平台、数据看板和一个用来记单词的小工具。
-            写代码时我更在意两件事：页面的第一印象，以及半年后还能不能读懂自己写的逻辑。
-          </p>
-          <p>
-            做过一年学院技术社团的前端负责人，带过 6 人小组，也经历过上线前夜改需求的夜晚。
-            我相信好的界面不需要说明书，好的代码不需要注释解释它在干什么。
-          </p>
-          <p>
-            目前正在找 2026 届前端开发岗位，希望在真实业务里继续打磨工程能力。
-          </p>
-        </div>
-      </div>
+      <select class="select" id="tagFilter" aria-label="按标签筛选">
+        <option value="">全部标签</option>
+      </select>
+      <button class="btn btn--ghost" id="importBtn" type="button">批量导入</button>
+      <button class="btn btn--ghost" id="exportBtn" type="button">导出</button>
+    </div>
+
+    <div class="lib__list" id="cardList"></div>
+    <div class="empty" id="libEmpty" hidden>
+      <p class="empty__title">这里还是空的</p>
+      <p class="empty__sub">添加第一张卡片，或者用「批量导入」把笔记一次性搬进来。</p>
+      <button class="btn btn--primary" id="addBtn2" type="button">添加卡片</button>
     </div>
   </section>
 
-  <!-- ============ 教育 ============ -->
-  <section class="sec" id="education">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">02</span>
-        <h2 class="sec__title">教育背景</h2>
+  <!-- ==================== 统计 ==================== -->
+  <section class="view" id="view-stats">
+    <div class="grid-3">
+      <div class="panel kpi">
+        <span class="kpi__num" id="kpiTotal">0</span>
+        <span class="kpi__label">卡片总数</span>
       </div>
-      <div class="edu reveal">
-        <div class="edu__main">
-          <h3 class="edu__school">浙江某大学</h3>
-          <p class="edu__major">计算机科学与技术 · 本科</p>
-          <p class="edu__time">2022.09 — 2026.06</p>
-        </div>
-        <div class="edu__side">
-          <div class="edu__stat">
-            <span class="edu__stat-num">3.7</span>
-            <span class="edu__stat-label">GPA / 4.0</span>
-          </div>
-          <div class="edu__stat">
-            <span class="edu__stat-num">前 10%</span>
-            <span class="edu__stat-label">专业排名</span>
-          </div>
-        </div>
+      <div class="panel kpi">
+        <span class="kpi__num" id="kpiKnown">0</span>
+        <span class="kpi__label">已掌握（间隔 &gt; 21 天）</span>
       </div>
-      <ul class="edu__list reveal">
-        <li><strong>核心课程</strong>数据结构与算法、计算机网络、操作系统、数据库系统、人机交互</li>
-        <li><strong>荣誉</strong>校级一等奖学金（2023、2024）、蓝桥杯省赛二等奖</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ============ 技能 ============ -->
-  <section class="sec" id="skills">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">03</span>
-        <h2 class="sec__title">技能栈</h2>
-      </div>
-      <div class="skills">
-        <article class="skill reveal">
-          <h3 class="skill__title">前端</h3>
-          <ul class="tags">
-            <li>HTML5</li><li>CSS3</li><li>JavaScript (ES6+)</li><li>TypeScript</li>
-            <li>React</li><li>Vue 3</li><li>Vite</li><li>Tailwind CSS</li>
-          </ul>
-        </article>
-        <article class="skill reveal">
-          <h3 class="skill__title">工程化</h3>
-          <ul class="tags">
-            <li>Git</li><li>Webpack</li><li>ESLint</li><li>Vitest</li>
-            <li>GitHub Actions</li><li>Nginx</li><li>Docker</li>
-          </ul>
-        </article>
-        <article class="skill reveal">
-          <h3 class="skill__title">后端与其他</h3>
-          <ul class="tags">
-            <li>Node.js</li><li>Express</li><li>Python</li><li>MySQL</li>
-            <li>Redis</li><li>Figma</li><li>Linux</li>
-          </ul>
-        </article>
+      <div class="panel kpi">
+        <span class="kpi__num" id="kpiEase">1.00</span>
+        <span class="kpi__label">平均难度因子</span>
       </div>
     </div>
-  </section>
 
-  <!-- ============ 项目 ============ -->
-  <section class="sec" id="projects">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">04</span>
-        <h2 class="sec__title">项目作品</h2>
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">未来 7 天到期</h2>
+        <span class="panel__hint">哪天需要复习多少张</span>
       </div>
-
-      <div class="projects">
-
-        <article class="card reveal">
-          <div class="card__top">
-            <span class="card__idx">01</span>
-            <span class="card__year">2025</span>
-          </div>
-          <h3 class="card__title">校园二手交易平台</h3>
-          <p class="card__desc">
-            面向本校学生的闲置交易站，支持发布、筛选、站内私信。上线半年累计 2,300+ 注册用户、
-            1,100+ 件在售商品。
-          </p>
-          <ul class="card__points">
-            <li>用虚拟列表 + 图片懒加载把长列表首屏从 2.1s 优化到 0.6s</li>
-            <li>私信模块基于 WebSocket，处理断线重连与消息去重</li>
-          </ul>
-          <ul class="tags tags--sm">
-            <li>Vue 3</li><li>Pinia</li><li>Node.js</li><li>MySQL</li>
-          </ul>
-          <a class="card__link" href="#" aria-disabled="true">项目仓库 →</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__top">
-            <span class="card__idx">02</span>
-            <span class="card__year">2025</span>
-          </div>
-          <h3 class="card__title">教学数据看板</h3>
-          <p class="card__desc">
-            为学院教务做的课程数据分析工具，把三张 Excel 表变成可交互的图表与导出报告，
-            替代了原先每周手工汇总的流程。
-          </p>
-          <ul class="card__points">
-            <li>基于 ECharts 封装 6 类通用图表组件，配置驱动</li>
-            <li>前端本地完成数据清洗，减少一次后端往返</li>
-          </ul>
-          <ul class="tags tags--sm">
-            <li>React</li><li>TypeScript</li><li>ECharts</li><li>Vite</li>
-          </ul>
-          <a class="card__link" href="#" aria-disabled="true">项目仓库 →</a>
-        </article>
-
-        <article class="card reveal">
-          <div class="card__top">
-            <span class="card__idx">03</span>
-            <span class="card__year">2024</span>
-          </div>
-          <h3 class="card__title">词卡 · 极简背单词</h3>
-          <p class="card__desc">
-            一个没有广告、没有打卡压力的背单词工具。用间隔重复算法安排复习，
-            数据全部存在浏览器本地，离线可用。
-          </p>
-          <ul class="card__points">
-            <li>Service Worker 实现离线缓存，PWA 可安装</li>
-            <li>纯手写 CSS 动效，包体积 38KB</li>
-          </ul>
-          <ul class="tags tags--sm">
-            <li>Vanilla JS</li><li>IndexedDB</li><li>PWA</li>
-          </ul>
-          <a class="card__link" href="#" aria-disabled="true">项目仓库 →</a>
-        </article>
-
-      </div>
+      <div class="chart" id="futureChart"></div>
     </div>
-  </section>
 
-  <!-- ============ 经历 ============ -->
-  <section class="sec" id="experience">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">05</span>
-        <h2 class="sec__title">实习与经历</h2>
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">最近 7 天复习量</h2>
+        <span class="panel__hint">每天实际评分的卡片数</span>
       </div>
-
-      <ol class="timeline">
-        <li class="tl reveal">
-          <div class="tl__time">2025.07 — 2025.09</div>
-          <div class="tl__body">
-            <h3 class="tl__title">前端开发实习生 · 某互联网公司</h3>
-            <p class="tl__org">电商中台 · 商品管理方向</p>
-            <ul class="tl__points">
-              <li>参与商品编辑页重构，把 1,200 行的巨型组件拆成 14 个可复用模块</li>
-              <li>补齐表单校验的单测，覆盖率从 31% 提升到 78%</li>
-              <li>独立完成批量导入功能的异常提示交互，减少 40% 的客服工单</li>
-            </ul>
-          </div>
-        </li>
-        <li class="tl reveal">
-          <div class="tl__time">2024.03 — 2025.06</div>
-          <div class="tl__body">
-            <h3 class="tl__title">前端负责人 · 学院技术社团</h3>
-            <p class="tl__org">6 人前端小组</p>
-            <ul class="tl__points">
-              <li>制定组件规范与代码评审流程，社团项目统一迁移到 Vite</li>
-              <li>组织 8 场内部技术分享，带 3 位新成员从零完成第一个上线项目</li>
-            </ul>
-          </div>
-        </li>
-        <li class="tl reveal">
-          <div class="tl__time">2023.09 — 2024.02</div>
-          <div class="tl__body">
-            <h3 class="tl__title">校园开源贡献</h3>
-            <p class="tl__org">个人项目与社区</p>
-            <ul class="tl__points">
-              <li>为两个开源 UI 组件库提交文档与样式修复共 7 个 PR</li>
-              <li>维护一个 300+ star 的 CSS 布局示例仓库</li>
-            </ul>
-          </div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ 联系 ============ -->
-  <section class="sec sec--contact" id="contact">
-    <div class="wrap">
-      <div class="sec__head reveal">
-        <span class="sec__num">06</span>
-        <h2 class="sec__title">联系我</h2>
-      </div>
-      <div class="contact reveal">
-        <p class="contact__lead">如果你觉得合适，欢迎随时找我聊聊。</p>
-        <div class="contact__grid">
-          <a class="contact__item" href="mailto:chenmo@example.com">
-            <span class="contact__label">邮箱</span>
-            <span class="contact__value">chenmo@example.com</span>
-          </a>
-          <a class="contact__item" href="https://github.com" target="_blank" rel="noopener">
-            <span class="contact__label">GitHub</span>
-            <span class="contact__value">github.com/chenmo</span>
-          </a>
-          <div class="contact__item">
-            <span class="contact__label">微信</span>
-            <span class="contact__value">chenmo_dev</span>
-          </div>
-        </div>
-      </div>
+      <div class="chart" id="historyChart"></div>
     </div>
   </section>
 
 </main>
 
-<footer class="foot">
-  <div class="wrap foot__inner">
-    <p>© <span id="year">2026</span> 陈默 · 用 HTML 和 CSS 手写</p>
-    <p class="foot__hint">托管于 GitHub Pages</p>
+<!-- ==================== 复习会话（覆盖层） ==================== -->
+<section class="session" id="session" hidden aria-label="复习进行中">
+  <div class="session__top">
+    <button class="btn btn--ghost btn--sm" id="quitBtn" type="button">退出</button>
+    <div class="session__progress">
+      <div class="session__bar"><span id="sessionBar"></span></div>
+      <span class="session__count"><b id="sessionIdx">1</b> / <span id="sessionTotal">1</span></span>
+    </div>
   </div>
-</footer>
+
+  <div class="session__stage">
+    <div class="flip" id="flipCard">
+      <div class="flip__inner">
+        <div class="flip__face flip__face--front">
+          <span class="flip__tag" id="faceTag">概念</span>
+          <p class="flip__text" id="frontText"></p>
+          <span class="flip__hint">点击卡片 / 按空格翻面</span>
+        </div>
+        <div class="flip__face flip__face--back">
+          <span class="flip__tag flip__tag--back">答案</span>
+          <p class="flip__text" id="backText"></p>
+          <span class="flip__hint">这张你记得怎么样？</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="session__actions" id="rateBar">
+    <button class="rate rate--again" data-q="1" type="button">
+      <span class="rate__key">1</span>
+      <span class="rate__name">忘记</span>
+      <span class="rate__next" data-next="1"></span>
+    </button>
+    <button class="rate rate--hard" data-q="3" type="button">
+      <span class="rate__key">2</span>
+      <span class="rate__name">模糊</span>
+      <span class="rate__next" data-next="3"></span>
+    </button>
+    <button class="rate rate--good" data-q="4" type="button">
+      <span class="rate__key">3</span>
+      <span class="rate__name">记得</span>
+      <span class="rate__next" data-next="4"></span>
+    </button>
+    <button class="rate rate--easy" data-q="5" type="button">
+      <span class="rate__key">4</span>
+      <span class="rate__name">很熟</span>
+      <span class="rate__next" data-next="5"></span>
+    </button>
+  </div>
+
+  <div class="session__done" id="sessionDone" hidden>
+    <p class="done__mark">✓</p>
+    <p class="done__title">这一轮复习完了</p>
+    <p class="done__sub" id="doneSub"></p>
+    <button class="btn btn--primary btn--lg" id="doneBack" type="button">回到首页</button>
+  </div>
+</section>
+
+<!-- ==================== 添加 / 编辑弹窗 ==================== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__head">
+      <h2 class="modal__title" id="modalTitle">添加卡片</h2>
+      <button class="iconbtn" id="closeModal" type="button" aria-label="关闭">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="modal__body">
+      <label class="field">
+        <span class="field__label">正面 · 问题 / 概念</span>
+        <textarea id="frontInput" rows="3" placeholder="例：TCP 为什么需要三次握手？"></textarea>
+      </label>
+      <label class="field">
+        <span class="field__label">背面 · 答案 / 解释</span>
+        <textarea id="backInput" rows="4" placeholder="例：为了确认双方的收发能力都正常，并同步各自的初始序列号。"></textarea>
+      </label>
+      <label class="field">
+        <span class="field__label">标签（可选）</span>
+        <input id="tagInput" type="text" placeholder="例：计算机网络" list="tagOptions">
+        <datalist id="tagOptions"></datalist>
+      </label>
+    </div>
+
+    <div class="modal__foot">
+      <button class="btn btn--danger-ghost" id="deleteBtn" type="button" hidden>删除</button>
+      <span class="modal__spacer"></span>
+      <span class="modal__hint"><kbd>⌘</kbd>+<kbd>↵</kbd> 保存</span>
+      <button class="btn btn--ghost" data-close type="button">取消</button>
+      <button class="btn btn--primary" id="saveBtn" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 批量导入弹窗 ==================== -->
+<div class="modal" id="importModal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal__head">
+      <h2 class="modal__title" id="importTitle">批量导入</h2>
+      <button class="iconbtn" data-close type="button" aria-label="关闭">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <p class="import__tip">每行一张卡片，用 <code>|</code> 分隔正面和背面；想加标签就再写一个 <code>|</code>。</p>
+      <textarea id="importInput" rows="10" placeholder="TCP 三次握手的作用？| 确认双方收发能力正常，同步初始序列号 | 计算机网络
+闭包是什么？| 函数与其词法环境的组合 | JavaScript"></textarea>
+    </div>
+    <div class="modal__foot">
+      <span class="modal__hint">空行会被忽略</span>
+      <span class="modal__spacer"></span>
+      <button class="btn btn--ghost" data-close type="button">取消</button>
+      <button class="btn btn--primary" id="importConfirm" type="button">导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/main.js" defer></script>
 </body>
