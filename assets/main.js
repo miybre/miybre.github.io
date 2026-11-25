@@ -65,38 +65,141 @@
     }
   }
 
-  /* ==================== 示例数据 ==================== */
-  function seedCards() {
-    var t = today();
-    var samples = [
-      ['TCP 为什么需要三次握手？', '为了确认双方的收发能力都正常，并同步各自的初始序列号。两次握手无法确认客户端的接收能力，也无法处理历史连接请求。', '计算机网络'],
-      ['进程和线程的区别？', '进程是资源分配的基本单位，有独立地址空间；线程是调度的基本单位，同一进程内的线程共享地址空间，切换开销更小。', '操作系统'],
-      ['HTTP 和 HTTPS 的区别？', 'HTTPS 在 HTTP 之下加了 TLS 层，提供加密、完整性校验和身份认证，默认端口从 80 变成 443。', '计算机网络'],
-      ['什么是闭包？', '函数与其词法环境的组合。内部函数引用了外部函数的变量，即使外部函数已返回，这些变量依然被保留。', 'JavaScript'],
-      ['关系型数据库的 ACID 指什么？', '原子性（Atomicity）、一致性（Consistency）、隔离性（Isolation）、持久性（Durability）。', '数据库'],
-      ['哈希表如何解决冲突？', '常见有链地址法（同一桶挂链表或红黑树）和开放定址法（线性探测、二次探测、双重散列）。', '数据结构'],
-      ['时间复杂度 O(log n) 的常见例子？', '二分查找、平衡二叉搜索树的查找/插入/删除、堆的调整操作。', '数据结构'],
-      ['SM-2 算法靠哪两个量决定复习间隔？', '难度因子 EF（初始 2.5，范围 1.3–2.5）和连续答对次数 n。间隔按 1 天、6 天、之后乘以 EF 递增。', '学习方法'],
-      ['什么是事件循环（Event Loop）？', 'JS 单线程运行时用任务队列调度异步回调：执行栈清空后，先清微任务队列，再取一个宏任务，循环往复。', 'JavaScript'],
-      ['贝叶斯公式是什么？', 'P(A|B) = P(B|A)·P(A) / P(B)。用先验概率和新证据的似然，得到后验概率。', '概率论']
-    ];
+  /* ==================== 内置卡片包 ==================== */
+  var PACKS = [
+    {
+      id: 'cs', name: '计算机基础', tag: '计算机',
+      desc: '网络 · 操作系统 · 数据库 · 数据结构',
+      cards: [
+        ['TCP 为什么需要三次握手？', '确认双方的收发能力都正常，并同步各自的初始序列号。两次握手无法确认客户端的接收能力，也无法识别历史遗留的连接请求。'],
+        ['进程和线程的区别？', '进程是资源分配的基本单位，有独立地址空间；线程是调度的基本单位，同一进程内的线程共享地址空间，切换开销更小。'],
+        ['HTTP 和 HTTPS 的区别？', 'HTTPS 在 HTTP 之下加了 TLS 层，提供加密、完整性校验与身份认证，默认端口从 80 变为 443。'],
+        ['什么是闭包？', '函数与其词法环境的组合。内部函数引用外部函数的变量，即使外部函数已返回，这些变量仍被保留。'],
+        ['关系型数据库的 ACID 指什么？', '原子性 Atomicity、一致性 Consistency、隔离性 Isolation、持久性 Durability。'],
+        ['哈希表如何解决冲突？', '链地址法：同一桶挂链表或红黑树；开放定址法：线性探测、二次探测、双重散列。'],
+        ['时间复杂度 O(log n) 的常见例子？', '二分查找、平衡二叉搜索树的查找与插入、堆的调整操作。'],
+        ['什么是事件循环？', 'JavaScript 单线程用任务队列调度异步回调：执行栈清空后先清空微任务队列，再取一个宏任务，如此循环。'],
+        ['数据库索引为什么常用 B+ 树？', 'B+ 树矮而宽，磁盘 IO 次数少；叶子节点用链表相连，适合范围查询；非叶节点只存键，同样页能容纳更多索引项。'],
+        ['死锁的四个必要条件？', '互斥、占有并等待、不可剥夺、循环等待。破坏其中任意一个即可避免死锁。'],
+        ['虚拟内存解决什么问题？', '提供独立地址空间实现进程隔离；让程序可使用超过物理内存的地址空间；便于共享库与按需调页。'],
+        ['快速排序的时间复杂度？', '平均 O(n log n)，最坏 O(n²)（每次划分极不均衡），空间复杂度平均 O(log n)。'],
+        ['CDN 的基本原理？', '把静态资源缓存到离用户更近的边缘节点，用户请求由最近节点响应，减少延迟并分担源站压力。'],
+        ['什么接口是幂等的？', '同一请求执行一次与多次，对服务端状态的影响相同。GET、PUT、DELETE 是幂等的，POST 通常不是。'],
+        ['什么是脏读？', '一个事务读到了另一个事务尚未提交的修改；若对方回滚，读到的数据就是无效的。']
+      ]
+    },
+    {
+      id: 'en', name: '英语高频词', tag: '英语',
+      desc: '四六级与考研核心词汇',
+      cards: [
+        ['ambiguous', 'adj. 模棱两可的，含糊不清的'],
+        ['coherent', 'adj. 连贯的，条理清楚的'],
+        ['deteriorate', 'v. 恶化，变坏'],
+        ['elaborate', 'v. 详细阐述；adj. 精心制作的，复杂的'],
+        ['feasible', 'adj. 可行的，行得通的'],
+        ['inevitable', 'adj. 不可避免的，必然发生的'],
+        ['legitimate', 'adj. 合法的；合理的，正当的'],
+        ['mitigate', 'v. 减轻，缓解（痛苦、损失等）'],
+        ['negligible', 'adj. 微不足道的，可以忽略的'],
+        ['obsolete', 'adj. 过时的，废弃的'],
+        ['persistent', 'adj. 坚持不懈的；持续存在的'],
+        ['preliminary', 'adj. 初步的，预备的'],
+        ['reluctant', 'adj. 不情愿的，勉强的'],
+        ['substantial', 'adj. 大量的；实质性的'],
+        ['tentative', 'adj. 试探性的，暂定的'],
+        ['versatile', 'adj. 多才多艺的；多用途的'],
+        ['undermine', 'v. 削弱，逐渐破坏'],
+        ['vulnerable', 'adj. 脆弱的，易受伤害的'],
+        ['comprehensive', 'adj. 全面的，综合的'],
+        ['discrepancy', 'n. 差异，不一致之处']
+      ]
+    },
+    {
+      id: 'math', name: '高等数学', tag: '高数',
+      desc: '极限 · 微分 · 积分 · 级数',
+      cards: [
+        ['导数的定义式', "f'(x) = lim(h→0) [f(x+h) − f(x)] / h"],
+        ['洛必达法则的适用条件', '只适用于 0/0 或 ∞/∞ 型；在去心邻域内可导且分母导数不为零；导数之比的极限存在或为无穷。'],
+        ['泰勒公式中 e^x 的展开', 'e^x = 1 + x + x²/2! + x³/3! + … ，在 x=0 处展开，收敛域为全体实数。'],
+        ['拉格朗日中值定理', '若 f 在 [a,b] 连续、在 (a,b) 可导，则存在 ξ∈(a,b)，使 f(b) − f(a) = f\'(ξ)(b − a)。'],
+        ['极值的必要条件', '可导函数在极值点处导数必为零，即该点为驻点；但驻点不一定是极值点。'],
+        ['p 积分的收敛性', '∫₁^∞ 1/x^p dx：p > 1 时收敛，p ≤ 1 时发散。'],
+        ['二重积分的几何意义', '当被积函数非负时，二重积分等于以积分区域为底、以曲面 z=f(x,y) 为顶的曲顶柱体体积。'],
+        ['梯度的方向含义', '函数在该点增长最快的方向，其模等于该方向上的最大方向导数。'],
+        ['无穷小的比较', '设 α、β 为无穷小：β/α → 0 则 β 是 α 的高阶无穷小；比值趋于非零常数则为同阶；趋于 1 则为等价无穷小。'],
+        ['定积分的基本思想', '分割、近似、求和、取极限：把区间分成小段，用矩形面积近似，求和后令最大子区间长度趋于零。']
+      ]
+    },
+    {
+      id: 'la', name: '线性代数', tag: '线代',
+      desc: '矩阵 · 秩 · 特征值 · 方程组',
+      cards: [
+        ['矩阵可逆的等价条件', '行列式不为零；矩阵满秩；齐次方程组 Ax=0 只有零解；行（列）向量组线性无关。'],
+        ['特征值与特征向量的定义', '若存在非零向量 x 使 Ax = λx，则 λ 为特征值，x 为对应的特征向量。'],
+        ['矩阵的秩是什么意思？', '矩阵中极大线性无关列（行）向量的个数，也等于行阶梯形中非零行的数目。'],
+        ['正交矩阵的定义', '满足 AᵀA = I 的方阵，其列向量两两正交且长度为 1，行列式为 ±1。'],
+        ['初等变换会改变矩阵的秩吗？', '不会。初等行（列）变换不改变矩阵的秩，这是用行阶梯形求秩的依据。'],
+        ['齐次方程组基础解系含几个向量？', '若未知数个数为 n，系数矩阵秩为 r，则基础解系含 n − r 个线性无关的解向量。'],
+        ['相似矩阵有什么共同性质？', '相似矩阵有相同的特征多项式、相同的特征值与相同的迹、行列式，但特征向量一般不同。'],
+        ['如何判定矩阵正定？', '对称矩阵正定等价于全部顺序主子式大于零，也等价于所有特征值大于零。']
+      ]
+    },
+    {
+      id: 'method', name: '学习方法', tag: '方法',
+      desc: '记忆与练习背后的认知原理',
+      cards: [
+        ['间隔重复为什么有效？', '记忆强度随复习间隔拉长而衰减，在即将遗忘时复习能最大化留存率，同时减少总复习次数。'],
+        ['主动回忆比重读有效吗？', '有效得多。合上书自己回想会触发提取练习，比重读产生的熟悉感更能形成长期记忆。'],
+        ['费曼技巧怎么做？', '把概念讲给一个外行听，讲不清的地方就是理解缺口，回到材料补齐，再用更简单的话重讲一遍。'],
+        ['什么是交错练习？', '把不同题型混在一起练，而不是同类题连续刷。它提高辨别题型的能力，短期正确率下降但迁移效果更好。'],
+        ['睡眠对记忆的作用？', '睡眠期间海马体会重放白天经历，促进记忆巩固；熬夜复习会显著削弱第二天的提取能力。'],
+        ['组块化是什么？', '把零散信息按意义组织成更大的单元，如把电话号码分成几段，能突破工作记忆约 4 个组块的容量限制。'],
+        ['刻意练习的核心要素', '明确的具体目标、专注的重复、及时的反馈、走出舒适区的难度，以及针对弱点的反复修正。'],
+        ['为什么熟悉不等于掌握？', '反复阅读带来流畅感，容易误判为已掌握；真正的检验标准是能否在不看材料的情况下复述或应用。']
+      ]
+    }
+  ];
 
-    cards = samples.map(function (s, i) {
-      return {
-        id: uid() + i,
-        front: s[0],
-        back: s[1],
-        tag: s[2],
-        created: Date.now() - i * 1000,
-        reps: 0,
-        interval: 0,
-        ef: 2.5,
-        due: t,
-        reviews: 0,
-        last: null
-      };
+  function makeCard(front, back, tag, offset) {
+    return {
+      id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      front: front,
+      back: back,
+      tag: tag,
+      created: Date.now() + (offset || 0),
+      reps: 0,
+      interval: 0,
+      ef: 2.5,
+      due: today(),
+      reviews: 0,
+      last: null
+    };
+  }
+
+  function packImportedCount(pack) {
+    var existing = {};
+    cards.forEach(function (c) { existing[c.front] = 1; });
+    return pack.cards.filter(function (c) { return existing[c[0]]; }).length;
+  }
+
+  function importPack(pack, silent) {
+    var existing = {};
+    cards.forEach(function (c) { existing[c.front] = 1; });
+    var added = 0;
+    pack.cards.forEach(function (c, i) {
+      if (existing[c[0]]) return;
+      cards.push(makeCard(c[0], c[1], pack.tag, i));
+      added += 1;
     });
-    save();
+    if (added) save();
+    if (!silent) {
+      toast(added ? '已导入 ' + added + ' 张 · ' + pack.name : '「' + pack.name + '」已全部导入');
+    }
+    return added;
+  }
+
+  function seedCards() {
+    importPack(PACKS[0], true);
   }
 
   /* ==================== SM-2 算法 ==================== */
@@ -458,8 +561,59 @@
     }
   }
 
+  function renderPacks() {
+    var el = $('packs');
+    if (!el) return;
+    el.innerHTML = '';
+
+    PACKS.forEach(function (pack) {
+      var done = packImportedCount(pack);
+      var total = pack.cards.length;
+      var full = done >= total;
+
+      var box = document.createElement('div');
+      box.className = 'pack' + (full ? ' is-done' : '');
+
+      var head = document.createElement('div');
+      head.className = 'pack__head';
+
+      var name = document.createElement('span');
+      name.className = 'pack__name';
+      name.textContent = pack.name;
+
+      var count = document.createElement('span');
+      count.className = 'pack__count';
+      count.textContent = done + '/' + total;
+
+      head.appendChild(name);
+      head.appendChild(count);
+
+      var desc = document.createElement('p');
+      desc.className = 'pack__desc';
+      desc.textContent = pack.desc;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pack__btn';
+      btn.textContent = full ? '已全部导入' : (done ? '补全 ' + (total - done) + ' 张' : '导入 ' + total + ' 张');
+      btn.disabled = full;
+
+      btn.addEventListener('click', function () {
+        importPack(pack);
+        renderLibrary();
+        renderHome();
+      });
+
+      box.appendChild(head);
+      box.appendChild(desc);
+      box.appendChild(btn);
+      el.appendChild(box);
+    });
+  }
+
   function renderLibrary() {
     refreshTagOptions();
+    renderPacks();
 
     var kw = (searchInput ? searchInput.value : '').trim().toLowerCase();
     var tag = tagFilter ? tagFilter.value : '';
