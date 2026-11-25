@@ -232,6 +232,12 @@
     t.addEventListener('click', function () { switchView(t.getAttribute('data-view')); });
   });
 
+  Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (btn) {
+    btn.addEventListener('click', function () {
+      switchView(btn.getAttribute('data-goto'));
+    });
+  });
+
   /* ==================== 首页 ==================== */
   function renderHome() {
     var due = dueCards();
@@ -267,6 +273,8 @@
     if (streakEl) streakEl.textContent = String(streakDays());
 
     renderMastery();
+    renderHeatmap();
+    renderRecent();
   }
 
   function renderMastery() {
@@ -301,6 +309,119 @@
         if (items[i]) items[i].textContent = String(groups[k]);
       });
     }
+  }
+
+  /* ==================== 热力图 ==================== */
+  function renderHeatmap() {
+    var el = $('heatmap');
+    if (!el) return;
+    el.innerHTML = '';
+
+    var now = new Date();
+    var dow = now.getDay();
+    var WEEKS = 26;
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    start.setDate(start.getDate() - ((WEEKS - 1) * 7 + dow));
+
+    var todayStr = today();
+    var maxCount = 0;
+    var cells = [];
+
+    for (var i = 0; i < WEEKS * 7; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var key = ymd(d);
+      var future = key > todayStr;
+      var count = future ? 0 : (log[key] || 0);
+      if (count > maxCount) maxCount = count;
+      cells.push({ date: d, key: key, count: count, future: future });
+    }
+
+    var levels = function (c) {
+      if (!c) return '';
+      if (c <= 2) return 'lv1';
+      if (c <= 5) return 'lv2';
+      if (c <= 9) return 'lv3';
+      return 'lv4';
+    };
+
+    for (var w = 0; w < WEEKS; w++) {
+      var col = document.createElement('div');
+      col.className = 'heatmap__col';
+      for (var r = 0; r < 7; r++) {
+        var cell = cells[w * 7 + r];
+        var sq = document.createElement('i');
+        if (cell.future) {
+          sq.className = 'heat is-blank';
+        } else {
+          sq.className = 'heat ' + levels(cell.count) + (cell.key === todayStr ? ' is-today' : '');
+          sq.title = (cell.date.getMonth() + 1) + '月' + cell.date.getDate() + '日 · ';
+          sq.title += cell.count ? '复习 ' + cell.count + ' 张' : '没有复习';
+        }
+        col.appendChild(sq);
+      }
+      el.appendChild(col);
+    }
+
+    var axis = $('heatAxis');
+    if (axis) {
+      axis.textContent = (start.getMonth() + 1) + '月' + start.getDate() + '日 — 今天' +
+        (maxCount ? '，单日最多 ' + maxCount + ' 张' : '');
+    }
+  }
+
+  /* ==================== 最近添加 ==================== */
+  function relTime(ts) {
+    if (!ts) return '';
+    var diff = Math.floor((Date.now() - ts) / 86400000);
+    if (diff <= 0) return '今天';
+    if (diff === 1) return '昨天';
+    if (diff < 30) return diff + ' 天前';
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  function renderRecent() {
+    var el = $('recentList');
+    if (!el) return;
+    el.innerHTML = '';
+
+    var latest = cards.slice().sort(function (a, b) {
+      return (b.created || 0) - (a.created || 0);
+    }).slice(0, 3);
+
+    if (!latest.length) {
+      var li = document.createElement('li');
+      li.className = 'recent__empty';
+      li.textContent = '还没有卡片。点右上角「添加卡片」开始。';
+      el.appendChild(li);
+      return;
+    }
+
+    latest.forEach(function (card) {
+      var li = document.createElement('li');
+      li.className = 'recent__item';
+
+      var front = document.createElement('span');
+      front.className = 'recent__front';
+      front.textContent = card.front;
+
+      li.appendChild(front);
+
+      if (card.tag) {
+        var tag = document.createElement('span');
+        tag.className = 'recent__tag';
+        tag.textContent = card.tag;
+        li.appendChild(tag);
+      }
+
+      var when = document.createElement('span');
+      when.className = 'recent__when';
+      when.textContent = relTime(card.created);
+      li.appendChild(when);
+
+      li.addEventListener('click', function () { openEditor(card.id); });
+      el.appendChild(li);
+    });
   }
 
   /* ==================== 卡片库 ==================== */

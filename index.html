@@ -81,6 +81,30 @@
       </div>
     </div>
 
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">复习热力图</h2>
+        <span class="panel__hint">最近 26 周，每格一天</span>
+      </div>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="heatmap__foot">
+        <span class="heatmap__axis" id="heatAxis"></span>
+        <span class="heatmap__scale">
+          少
+          <i class="lv lv0"></i><i class="lv lv1"></i><i class="lv lv2"></i><i class="lv lv3"></i><i class="lv lv4"></i>
+          多
+        </span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">最近添加</h2>
+        <button class="linkbtn" type="button" data-goto="library">查看全部</button>
+      </div>
+      <ul class="recent" id="recentList"></ul>
+    </div>
+
     <div class="panel panel--flat">
       <div class="tips">
         <p class="tips__title">不用鼠标也能复习</p>
