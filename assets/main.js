@@ -10,6 +10,7 @@
   var KEY_CARDS = 'ji.cards.v1';
   var KEY_LOG = 'ji.log.v1';
   var KEY_THEME = 'ji.theme';
+  var KEY_GOAL = 'ji.goal.v1';
   var MAX_INTERVAL = 365;
 
   /* ==================== 基础工具 ==================== */
@@ -37,6 +38,7 @@
   /* ==================== 存储 ==================== */
   var cards = [];
   var log = {};
+  var goal = 20;
   var storageOK = true;
 
   function load() {
@@ -48,6 +50,10 @@
       var rawLog = localStorage.getItem(KEY_LOG);
       log = rawLog ? JSON.parse(rawLog) : {};
       if (!log || typeof log !== 'object') log = {};
+
+      var rawGoal = localStorage.getItem(KEY_GOAL);
+      var g = Number(rawGoal);
+      if (g && g > 0) goal = g;
     } catch (e) {
       storageOK = false;
       cards = [];
@@ -370,8 +376,15 @@
 
     var totalEl = $('statTotal');
     if (totalEl) totalEl.textContent = String(cards.length);
-    var todayEl = $('statToday');
-    if (todayEl) todayEl.textContent = String(log[today()] || 0);
+
+    var doneToday = log[today()] || 0;
+    var gNow = $('goalNow');
+    if (gNow) gNow.textContent = String(doneToday);
+    var gTarget = $('goalTarget');
+    if (gTarget) gTarget.textContent = String(goal);
+    var gFill = $('goalFill');
+    if (gFill) gFill.style.width = Math.min(100, (doneToday / goal) * 100).toFixed(1) + '%';
+
     var streakEl = $('statStreak');
     if (streakEl) streakEl.textContent = String(streakDays());
 
@@ -530,6 +543,7 @@
   /* ==================== 卡片库 ==================== */
   var searchInput = $('searchInput');
   var tagFilter = $('tagFilter');
+  var sortSelect = $('sortSelect');
 
   function allTags() {
     var set = {};
@@ -617,12 +631,15 @@
 
     var kw = (searchInput ? searchInput.value : '').trim().toLowerCase();
     var tag = tagFilter ? tagFilter.value : '';
+    var sortBy = sortSelect ? sortSelect.value : 'due';
 
     var list = cards.filter(function (c) {
       if (tag && c.tag !== tag) return false;
       if (!kw) return true;
       return (c.front + ' ' + c.back + ' ' + (c.tag || '')).toLowerCase().indexOf(kw) > -1;
     }).sort(function (a, b) {
+      if (sortBy === 'created') return (b.created || 0) - (a.created || 0);
+      if (sortBy === 'ease') return (Number(a.ef) || 2.5) - (Number(b.ef) || 2.5);
       if (a.due === b.due) return (b.created || 0) - (a.created || 0);
       return a.due < b.due ? -1 : 1;
     });
@@ -701,6 +718,7 @@
 
   if (searchInput) searchInput.addEventListener('input', renderLibrary);
   if (tagFilter) tagFilter.addEventListener('change', renderLibrary);
+  if (sortSelect) sortSelect.addEventListener('change', renderLibrary);
 
   /* ==================== 统计 ==================== */
   function renderStats() {
@@ -818,31 +836,52 @@
 
   var sess = null;
 
-  function startSession() {
-    var queue = dueCards();
-    if (!queue.length) {
-      toast('今天没有待复习的卡片');
-      return;
-    }
-    // 单轮最多 40 张，避免一次太久
-    queue = queue.slice(0, 40);
+  var browseBar = $('browseBar');
+  var browsePos = $('browsePos');
 
-    sess = { queue: queue, idx: 0, flipped: false, stats: { again: 0, hard: 0, good: 0, easy: 0 } };
+  function openSession(queue, mode) {
+    sess = { queue: queue, idx: 0, flipped: false, mode: mode, stats: { again: 0, hard: 0, good: 0, easy: 0 } };
 
     if (sessionEl) sessionEl.hidden = false;
     if (donePanel) donePanel.hidden = true;
-    if (rateBar) rateBar.classList.remove('is-ready');
+    if (rateBar) {
+      rateBar.classList.remove('is-ready');
+      rateBar.hidden = (mode === 'browse');
+    }
+    if (browseBar) browseBar.hidden = (mode !== 'browse');
     document.body.style.overflow = 'hidden';
 
     if (sessionTotalEl) sessionTotalEl.textContent = String(queue.length);
     showCard();
   }
 
+  function startSession() {
+    var queue = dueCards();
+    if (!queue.length) {
+      toast('今天没有待复习的卡片');
+      return;
+    }
+    openSession(queue.slice(0, 40), 'review');
+  }
+
+  function startBrowse() {
+    if (!cards.length) {
+      toast('还没有卡片，先添加或导入卡片包');
+      return;
+    }
+    var list = cards.slice().sort(function (a, b) { return (b.created || 0) - (a.created || 0); });
+    openSession(list.slice(0, 100), 'browse');
+  }
+
   function showCard() {
     if (!sess) return;
     if (sess.idx >= sess.queue.length) {
-      finishSession();
-      return;
+      if (sess.mode === 'browse') {
+        sess.idx = sess.queue.length - 1;
+      } else {
+        finishSession();
+        return;
+      }
     }
 
     var card = sess.queue[sess.idx];
@@ -857,7 +896,12 @@
     if (sessionIdxEl) sessionIdxEl.textContent = String(sess.idx + 1);
     if (sessionTotalEl) sessionTotalEl.textContent = String(sess.queue.length);
     if (sessionBar) {
-      sessionBar.style.width = (sess.idx / sess.queue.length * 100) + '%';
+      sessionBar.style.width = (((sess.idx + 1) / sess.queue.length) * 100) + '%';
+    }
+
+    if (sess.mode === 'browse') {
+      if (browsePos) browsePos.textContent = (sess.idx + 1) + ' / ' + sess.queue.length;
+      return;
     }
 
     // 在评分按钮上预演下次间隔
@@ -918,6 +962,11 @@
 
   function closeSession() {
     if (sessionEl) sessionEl.hidden = true;
+    if (rateBar) {
+      rateBar.hidden = false;
+      rateBar.classList.remove('is-ready');
+    }
+    if (browseBar) browseBar.hidden = true;
     document.body.style.overflow = '';
     sess = null;
     renderHome();
@@ -936,8 +985,26 @@
     btn.addEventListener('click', function () { rate(Number(btn.getAttribute('data-q'))); });
   });
 
+  function moveCard(delta) {
+    if (!sess || sess.mode !== 'browse') return;
+    var next = sess.idx + delta;
+    if (next < 0) { toast('已经是第一张'); return; }
+    if (next >= sess.queue.length) { toast('已经是最后一张'); return; }
+    sess.idx = next;
+    showCard();
+  }
+
   var startBtn = $('startBtn');
   if (startBtn) startBtn.addEventListener('click', startSession);
+
+  var browseBtn = $('browseBtn');
+  if (browseBtn) browseBtn.addEventListener('click', startBrowse);
+
+  var prevBtn = $('prevBtn');
+  if (prevBtn) prevBtn.addEventListener('click', function () { moveCard(-1); });
+
+  var nextBtn = $('nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', function () { moveCard(1); });
 
   var quitBtn = $('quitBtn');
   if (quitBtn) quitBtn.addEventListener('click', quitSession);
@@ -1123,6 +1190,81 @@
     });
   }
 
+  /* ==================== 恢复备份 ==================== */
+  var restoreBtn = $('restoreBtn');
+  var fileInput = $('fileInput');
+
+  if (restoreBtn && fileInput) {
+    restoreBtn.addEventListener('click', function () { fileInput.click(); });
+
+    fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result));
+          var arr = Array.isArray(data) ? data : (data && data.cards);
+          if (!Array.isArray(arr) || !arr.length) {
+            toast('文件里没有卡片数据');
+            return;
+          }
+
+          var existing = {};
+          cards.forEach(function (c) { existing[c.front] = 1; });
+
+          var added = 0;
+          arr.forEach(function (c) {
+            if (!c || !c.front || !c.back) return;
+            if (existing[c.front]) return;
+            cards.push({
+              id: c.id || ('c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+              front: String(c.front),
+              back: String(c.back),
+              tag: c.tag || '',
+              created: Number(c.created) || Date.now(),
+              reps: Number(c.reps) || 0,
+              interval: Number(c.interval) || 0,
+              ef: Number(c.ef) || 2.5,
+              due: c.due || today(),
+              reviews: Number(c.reviews) || 0,
+              last: c.last || null
+            });
+            added += 1;
+          });
+
+          save();
+          renderHome();
+          renderLibrary();
+          toast(added ? '已恢复 ' + added + ' 张卡片' : '没有新卡片，都已存在');
+        } catch (err) {
+          toast('文件格式不对，请选择之前导出的 JSON');
+        }
+        fileInput.value = '';
+      };
+      reader.readAsText(f);
+    });
+  }
+
+  /* ==================== 每日目标 ==================== */
+  var goalEdit = $('goalEdit');
+  if (goalEdit) {
+    goalEdit.addEventListener('click', function () {
+      var v = window.prompt('每天计划复习多少张？', String(goal));
+      if (v === null) return;
+      var n = parseInt(v, 10);
+      if (!n || n < 1 || n > 500) {
+        toast('请输入 1 到 500 之间的数字');
+        return;
+      }
+      goal = n;
+      try { localStorage.setItem(KEY_GOAL, String(goal)); } catch (e) {}
+      renderHome();
+      toast('每日目标已设为 ' + goal + ' 张');
+    });
+  }
+
   /* ==================== 键盘 ==================== */
   document.addEventListener('keydown', function (e) {
     var tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -1139,12 +1281,17 @@
       return;
     }
 
-    // 复习中
+    // 复习 / 浏览中
     if (sess) {
       if (e.key === 'Escape') { e.preventDefault(); quitSession(); return; }
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         flipCard();
+        return;
+      }
+      if (sess.mode === 'browse') {
+        if (e.key === 'ArrowRight') { e.preventDefault(); moveCard(1); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); moveCard(-1); return; }
         return;
       }
       if (['1', '2', '3', '4'].indexOf(e.key) > -1) {
@@ -1187,6 +1334,7 @@
     var h = (window.location.hash || '').replace('#', '');
     if (h === 'library') switchView('library');
     else if (h === 'stats') switchView('stats');
+    else if (h === 'browse') startBrowse();
     else if (h === 'session' || h === 'session-flip') {
       startSession();
       if (h === 'session-flip') setTimeout(flipCard, 600);

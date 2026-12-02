@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>知识卡片复习器</title>
 <meta name="description" content="按 SM-2 间隔重复算法安排复习节奏的知识卡片复习器，数据存在浏览器里，离线可用。">
-<meta name="theme-color" content="#f6f5f2">
+<meta name="theme-color" content="#4f46e5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E%E7%9F%A5%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -44,19 +44,28 @@
         <p class="label">今天待复习</p>
         <p class="bignum"><span id="dueCount">0</span><span class="bignum__unit">张</span></p>
         <p class="hero__hint" id="dueHint">还没有卡片，先添加几张试试。</p>
-        <button class="btn btn--primary btn--lg" id="startBtn" type="button" disabled>
-          开始复习
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="hero__actions">
+          <button class="btn btn--primary btn--lg" id="startBtn" type="button" disabled>
+            开始复习
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--lg" id="browseBtn" type="button">
+            随便翻翻
+          </button>
+        </div>
       </div>
       <div class="hero__right">
+        <div class="goal">
+          <div class="goal__head">
+            <span class="goal__title">今日目标</span>
+            <button class="linkbtn" id="goalEdit" type="button">修改</button>
+          </div>
+          <div class="goal__bar"><span id="goalFill"></span></div>
+          <p class="goal__meta"><b id="goalNow">0</b> / <span id="goalTarget">20</span> 张</p>
+        </div>
         <div class="kstat">
           <span class="kstat__num" id="statTotal">0</span>
           <span class="kstat__label">总卡片</span>
-        </div>
-        <div class="kstat">
-          <span class="kstat__num" id="statToday">0</span>
-          <span class="kstat__label">今日已复习</span>
         </div>
         <div class="kstat">
           <span class="kstat__num" id="statStreak">0</span>
@@ -128,8 +137,15 @@
       <select class="select" id="tagFilter" aria-label="按标签筛选">
         <option value="">全部标签</option>
       </select>
+      <select class="select" id="sortSelect" aria-label="排序方式">
+        <option value="due">按到期时间</option>
+        <option value="created">按添加时间</option>
+        <option value="ease">按难度</option>
+      </select>
       <button class="btn btn--ghost" id="importBtn" type="button">批量导入</button>
       <button class="btn btn--ghost" id="exportBtn" type="button">导出</button>
+      <button class="btn btn--ghost" id="restoreBtn" type="button">恢复备份</button>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
     </div>
 
     <div class="packs__head">
@@ -229,6 +245,18 @@
       <span class="rate__key">4</span>
       <span class="rate__name">很熟</span>
       <span class="rate__next" data-next="5"></span>
+    </button>
+  </div>
+
+  <div class="session__nav" id="browseBar" hidden>
+    <button class="btn btn--ghost" id="prevBtn" type="button">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13 8H4M7.5 4.5 4 8l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      上一张
+    </button>
+    <span class="session__navinfo" id="browsePos">1 / 1</span>
+    <button class="btn btn--ghost" id="nextBtn" type="button">
+      下一张
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
 
