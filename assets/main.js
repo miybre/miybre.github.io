@@ -178,6 +178,7 @@
       ef: 2.5,
       due: today(),
       reviews: 0,
+      lapses: 0,
       last: null
     };
   }
@@ -237,6 +238,14 @@
     card.ef = ef;
     card.due = addDays(today(), interval);
     card.reviews = (Number(card.reviews) || 0) + 1;
+
+    // 错题本：忘记加一，记得或很熟减一，模糊不变
+    if (q === 1) {
+      card.lapses = (Number(card.lapses) || 0) + 1;
+    } else if (q >= 4) {
+      card.lapses = Math.max(0, (Number(card.lapses) || 0) - 1);
+    }
+
     card.last = Date.now();
     return card;
   }
@@ -319,6 +328,7 @@
   var views = {
     review: $('view-review'),
     library: $('view-library'),
+    wrong: $('view-wrong'),
     stats: $('view-stats')
   };
 
@@ -333,6 +343,7 @@
     });
     if (name === 'review') renderHome();
     if (name === 'library') renderLibrary();
+    if (name === 'wrong') renderWrong();
     if (name === 'stats') renderStats();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -720,6 +731,76 @@
   if (tagFilter) tagFilter.addEventListener('change', renderLibrary);
   if (sortSelect) sortSelect.addEventListener('change', renderLibrary);
 
+  /* ==================== 错题本 ==================== */
+  function wrongCards() {
+    return cards.filter(function (c) { return (Number(c.lapses) || 0) > 0; })
+      .sort(function (a, b) {
+        var d = (Number(b.lapses) || 0) - (Number(a.lapses) || 0);
+        if (d) return d;
+        return (Number(a.ef) || 2.5) - (Number(b.ef) || 2.5);
+      });
+  }
+
+  function renderWrong() {
+    var list = wrongCards();
+
+    var cEl = $('wrongCount');
+    if (cEl) cEl.textContent = String(list.length);
+
+    var topEl = $('wrongTop');
+    if (topEl) topEl.textContent = String(list.length ? (Number(list[0].lapses) || 0) : 0);
+
+    var rEl = $('wrongRatio');
+    if (rEl) rEl.textContent = cards.length ? Math.round(list.length / cards.length * 100) + '%' : '0%';
+
+    var wrap = $('wrongList');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    if (!list.length) {
+      var empty = document.createElement('li');
+      empty.className = 'recent__empty';
+      empty.textContent = '错题本是空的。复习时评「忘记」的卡片会自动收到这里。';
+      wrap.appendChild(empty);
+      return;
+    }
+
+    list.slice(0, 50).forEach(function (card) {
+      var li = document.createElement('li');
+      li.className = 'recent__item';
+
+      var front = document.createElement('span');
+      front.className = 'recent__front';
+      front.textContent = card.front;
+
+      var badge = document.createElement('span');
+      badge.className = 'recent__tag';
+      badge.textContent = '忘 ' + (Number(card.lapses) || 0) + ' 次';
+
+      li.appendChild(front);
+      li.appendChild(badge);
+
+      if (card.tag) {
+        var tg = document.createElement('span');
+        tg.className = 'recent__when';
+        tg.textContent = card.tag;
+        li.appendChild(tg);
+      }
+
+      li.addEventListener('click', function () { openEditor(card.id); });
+      wrap.appendChild(li);
+    });
+  }
+
+  function startWrongSession() {
+    var list = wrongCards();
+    if (!list.length) {
+      toast('错题本是空的');
+      return;
+    }
+    openSession(list.slice(0, 30), 'review');
+  }
+
   /* ==================== 统计 ==================== */
   function renderStats() {
     var totalEl = $('kpiTotal');
@@ -1000,6 +1081,9 @@
   var browseBtn = $('browseBtn');
   if (browseBtn) browseBtn.addEventListener('click', startBrowse);
 
+  var wrongBtn = $('wrongReviewBtn');
+  if (wrongBtn) wrongBtn.addEventListener('click', startWrongSession);
+
   var prevBtn = $('prevBtn');
   if (prevBtn) prevBtn.addEventListener('click', function () { moveCard(-1); });
 
@@ -1229,6 +1313,7 @@
               ef: Number(c.ef) || 2.5,
               due: c.due || today(),
               reviews: Number(c.reviews) || 0,
+              lapses: Number(c.lapses) || 0,
               last: c.last || null
             });
             added += 1;
@@ -1334,6 +1419,7 @@
     var h = (window.location.hash || '').replace('#', '');
     if (h === 'library') switchView('library');
     else if (h === 'stats') switchView('stats');
+    else if (h === 'wrong') switchView('wrong');
     else if (h === 'browse') startBrowse();
     else if (h === 'session' || h === 'session-flip') {
       startSession();

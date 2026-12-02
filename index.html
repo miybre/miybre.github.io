@@ -20,6 +20,7 @@
   <nav class="tabs" role="tablist" aria-label="主导航">
     <button class="tab is-active" data-view="review" role="tab" aria-selected="true">复习</button>
     <button class="tab" data-view="library" role="tab" aria-selected="false">卡片库</button>
+    <button class="tab" data-view="wrong" role="tab" aria-selected="false">错题本</button>
     <button class="tab" data-view="stats" role="tab" aria-selected="false">统计</button>
   </nav>
 
@@ -159,6 +160,43 @@
       <p class="empty__title">这里还是空的</p>
       <p class="empty__sub">添加第一张卡片，或者用「批量导入」把笔记一次性搬进来。</p>
       <button class="btn btn--primary" id="addBtn2" type="button">添加卡片</button>
+    </div>
+  </section>
+
+  <!-- ==================== 错题本 ==================== -->
+  <section class="view" id="view-wrong">
+    <div class="grid-3">
+      <div class="panel kpi">
+        <span class="kpi__num" id="wrongCount">0</span>
+        <span class="kpi__label">错题总数</span>
+      </div>
+      <div class="panel kpi">
+        <span class="kpi__num" id="wrongTop">0</span>
+        <span class="kpi__label">最多忘记次数</span>
+      </div>
+      <div class="panel kpi">
+        <span class="kpi__num" id="wrongRatio">0%</span>
+        <span class="kpi__label">占全部卡片</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h2 class="panel__title">需要重点攻的卡片</h2>
+        <button class="linkbtn" id="wrongReviewBtn" type="button">专项复习</button>
+      </div>
+      <ul class="recent" id="wrongList"></ul>
+    </div>
+
+    <div class="panel panel--flat">
+      <div class="tips">
+        <p class="tips__title">进出规则</p>
+        <ul class="tips__list">
+          <li>评「忘记」进入错题本，次数加一</li>
+          <li>评「记得」或「很熟」次数减一，减到零自动移出</li>
+          <li>评「模糊」不变，仍留在本里</li>
+        </ul>
+      </div>
     </div>
   </section>
 
